@@ -7,204 +7,7 @@
   <title>My Digital CV | Yudi Saputra</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
-  <style>
-/* ===== 1. Reset & variabel warna ===== */
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:80px}              /* smooth scroll */
-body{font-family:'Space Grotesk',system-ui,sans-serif;line-height:1.6}
-a{color:inherit}
-.ctl{position:absolute;opacity:0;pointer-events:none}            /* saklar tersembunyi */
-
-.site{
-  --bg:#f3f6fb; --paper:#ffffff; --ink:#0f1b33; --muted:#5a6782;
-  --brand:#e4336b; --on-brand:#ffffff; --soft:#ffe3ec; --line:#d8dfec;
-  background:var(--bg); color:var(--ink); min-height:100vh; transition:background .3s,color .3s;
-}
-/* FITUR: mode gelap (checkbox #theme dicentang -> variabel diganti) */
-#theme:checked ~ .site{
-  --bg:#0d1424; --paper:#151e33; --ink:#eef2fb; --muted:#9fb0cf;
-  --brand:#ff6b9a; --on-brand:#0d1424; --soft:#3a1a2b; --line:#263454;
-}
-#theme:focus-visible ~ .site .toggle,#burger:focus-visible ~ .site .burger{outline:3px solid var(--brand);outline-offset:3px}
-
-/* FITUR: progress bar membaca (mengikuti scroll halaman) */
-.progress{display:none}
-@supports (animation-timeline:scroll()){
-  .progress{display:block;position:fixed;top:0;left:0;width:100%;height:4px;z-index:200;background:var(--brand);
-    transform-origin:left;transform:scaleX(0);animation:prog linear both;animation-timeline:scroll(root)}
-  @keyframes prog{to{transform:scaleX(1)}}
-}
-
-/* ===== 2. Komponen umum ===== */
-.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:22px}
-.btn{display:inline-block;padding:12px 26px;font:700 1rem 'Space Grotesk',sans-serif;text-decoration:none;cursor:pointer;
-  background:var(--brand);color:var(--on-brand);border:2px solid var(--brand);border-radius:999px;transition:transform .15s,background .15s}
-.btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
-.btn:hover{transform:translateY(-3px)}                             /* efek hover */
-.btn-row{display:flex;flex-wrap:wrap;gap:14px}
-.sec{max-width:1040px;margin:auto;padding:76px 5vw}
-.title{display:flex;align-items:center;gap:18px;margin-bottom:32px;font-size:clamp(1.9rem,5vw,2.8rem);line-height:1.1}
-.title::after{content:"";flex:1;height:2px;background:var(--line)}
-.two{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:start}
-.prose p{margin-bottom:16px;font-family:'Source Serif 4',Georgia,serif;font-size:1.1rem}
-.prose a{color:var(--brand);font-weight:700}
-.prose p:first-child::first-letter{float:left;font-size:3.6rem;line-height:.9;padding:6px 10px 0 0;color:var(--brand);font-weight:700}
-#contact .prose p:first-child::first-letter{all:unset}
-blockquote{margin-top:24px;padding:4px 0 4px 20px;border-left:5px solid var(--brand);font:600 1.3rem 'Source Serif 4',serif;line-height:1.4}
-.facts{display:grid;grid-template-columns:auto 1fr;gap:10px 18px}
-.facts dt{color:var(--muted);font-size:.85rem}
-.facts dd{font-weight:700}
-
-/* ===== 3. Navbar ===== */
-.nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:12px 5vw;background:var(--paper);border-bottom:1px solid var(--line)}
-.logo{margin-right:auto;font-size:1.3rem;font-weight:700;text-decoration:none}
-.logo::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;background:var(--brand);border-radius:50%}
-.menu{display:flex;gap:2px}
-.menu a{padding:6px 12px;border-radius:999px;text-decoration:none;font-weight:500;font-size:.92rem;color:var(--muted)}
-.menu a:hover{background:var(--soft);color:var(--brand)}
-.toggle,.burger{width:40px;height:40px;display:grid;place-items:center;cursor:pointer;border:1px solid var(--line);border-radius:50%;background:var(--bg)}
-.toggle::before{content:"🌙"}
-#theme:checked ~ .site .toggle::before{content:"☀️"}
-.burger{display:none}
-
-/* ===== 4. Home ===== */
-.intro{display:grid;grid-template-columns:1.5fr 1fr;gap:48px;align-items:center;padding:30px 0 50px}
-.date{color:var(--brand);font-weight:700;margin-bottom:10px}
-.intro h1{font-size:clamp(2.4rem,6.5vw,4.4rem);line-height:1.02;margin-bottom:18px}
-.lead{max-width:48ch;color:var(--muted);font-size:1.1rem;margin-bottom:28px}
-.author{text-align:center}
-.photo{width:150px;aspect-ratio:1;object-fit:cover;border-radius:50%;border:4px solid var(--brand);outline:8px solid var(--soft);margin:6px 0 20px}
-.author p{color:var(--muted)}
-.author .small{font-size:.85rem;margin-top:4px}
-
-/* Ticker berjalan (animasi CSS) */
-.ticker{overflow:hidden;margin-bottom:56px;padding:14px 0;background:var(--brand);color:var(--on-brand);border-radius:14px;font-weight:700;font-size:1.05rem}
-.track{display:flex;width:max-content;animation:run 28s linear infinite}
-.track span{white-space:pre;padding-right:.5em}
-@keyframes run{to{transform:translateX(-50%)}}
-.ticker:hover .track{animation-play-state:paused}
-
-/* Tab & filter (radio) */
-.pills{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:26px}
-.pills label{padding:8px 20px;font-weight:700;cursor:pointer;background:var(--paper);border:1px solid var(--line);border-radius:999px;transition:transform .15s}
-.pills label:hover{transform:translateY(-2px)}
-#t-exp:checked ~ .pills label[for="t-exp"],#t-ach:checked ~ .pills label[for="t-ach"],
-#f-all:checked ~ .pills label[for="f-all"],#f-web:checked ~ .pills label[for="f-web"],
-#f-kuliah:checked ~ .pills label[for="f-kuliah"],#f-tips:checked ~ .pills label[for="f-tips"]{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
-
-/* Kartu tulisan blog */
-.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px}
-#f-web:checked ~ .posts .post:not(.web),#f-kuliah:checked ~ .posts .post:not(.kuliah),#f-tips:checked ~ .posts .post:not(.tips){display:none}
-.post{display:flex;flex-direction:column;gap:10px;padding:24px;background:var(--paper);border:1px solid var(--line);border-top:5px solid var(--brand);border-radius:6px 6px 20px 20px;transition:transform .2s}
-.post:hover{transform:translateY(-5px)}
-.post h3{font-size:1.3rem;line-height:1.2}
-.post p{color:var(--muted);font-family:'Source Serif 4',serif}
-.post .meta,.read .meta{font-family:'Space Grotesk',sans-serif;font-size:.85rem;font-weight:700;color:var(--brand)}
-.post-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px;font-weight:700}
-.post-foot a{color:var(--brand)}
-/* Tombol suka (checkbox) */
-.like{display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--muted)}
-.like i::before{content:"♡";font-size:1.3rem;font-style:normal}
-.like:has(input:checked){color:var(--brand)}
-.like input:checked + i::before{content:"♥";display:inline-block;animation:pop .35s}
-@keyframes pop{50%{transform:scale(1.6)}}
-
-/* ===== 5. Education: accordion <details> ===== */
-details{background:var(--paper);border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:hidden}
-details[open]{border-color:var(--brand)}
-summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:18px 22px;font-weight:700}
-summary::-webkit-details-marker{display:none}
-summary span{flex:1}
-summary small{color:var(--brand);font-weight:700}
-summary::after{content:"+";font-size:1.5rem;color:var(--brand)}
-details[open] summary::after{content:"−"}
-details p{padding:0 22px 20px;color:var(--muted);font-family:'Source Serif 4',serif;animation:drop .3s ease}
-@keyframes drop{from{opacity:0;transform:translateY(-8px)}}
-
-/* ===== 6. Skills: lingkaran progres ===== */
-@property --p{syntax:'<number>';inherits:false;initial-value:0}
-.rings{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:28px;text-align:center}
-.ring{position:relative;width:120px;aspect-ratio:1;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;
-  background:conic-gradient(var(--brand) calc(var(--p)*1%),var(--line) 0);animation:fill 1.6s ease-out both}
-.ring::before{content:"";position:absolute;inset:11px;border-radius:50%;background:var(--bg)}
-.ring b{position:relative;font-size:1.3rem}
-.skill p{font-weight:700}
-@keyframes fill{from{--p:0}}
-@supports (animation-timeline:view()){.ring{animation-timeline:view();animation-range:entry 0% cover 40%}}
-
-/* ===== 7. Experience: panel tab ===== */
-.panel{display:none;gap:18px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-#t-exp:checked ~ .p-exp,#t-ach:checked ~ .p-ach{display:grid}
-.item{padding:6px 0 6px 20px;border-left:4px solid var(--brand)}
-.item small{display:block;color:var(--brand);font-weight:700;margin:2px 0}
-.item p{color:var(--muted);font-family:'Source Serif 4',serif}
-
-/* ===== 9. Popup (:target) ===== */
-.modal{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:20px;background:rgba(13,20,36,.72)}
-.modal:target{display:grid}
-.modal .bg{position:absolute;inset:0}
-.box{position:relative;width:100%;max-width:460px;max-height:86vh;overflow:auto}
-.read{max-width:680px;padding:34px;background:var(--paper);border-radius:20px}
-.read h3{font-size:1.8rem;line-height:1.15;margin:6px 0 18px;padding-right:30px}
-.read p:not(.meta){font-family:'Source Serif 4',serif;font-size:1.1rem;margin-bottom:14px}
-.box h3{margin-bottom:8px;padding-right:36px}
-.x{position:absolute;top:14px;right:14px;width:34px;height:34px;display:grid;place-items:center;text-decoration:none;background:var(--soft);color:var(--brand);border-radius:50%;font-weight:700}
-
-/* ===== 10. Contact & validasi form ===== */
-form{display:grid;gap:16px}
-form label{display:grid;gap:4px;font-weight:700;font-size:.9rem}
-input[type=text],input[type=email],textarea{padding:11px 14px;font:500 1rem 'Space Grotesk',sans-serif;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:12px;resize:vertical}
-input:focus,textarea:focus{outline:3px solid var(--soft);border-color:var(--brand)}
-/* FITUR: validasi HTML5 -> warna berubah otomatis */
-input:not(:placeholder-shown):invalid,textarea:not(:placeholder-shown):invalid{border-color:#e03a3a}
-input:not(:placeholder-shown):valid,textarea:not(:placeholder-shown):valid{border-color:#12a37f}
-
-footer{text-align:center;padding:32px 5vw;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
-.top{position:fixed;right:20px;bottom:20px;z-index:40;width:46px;height:46px;display:grid;place-items:center;text-decoration:none;background:var(--brand);color:var(--on-brand);font-weight:700;border-radius:50%}
-
-/* ===== 8. Portfolio gaya CV ===== */
-.cv{max-width:820px}
-.cv-head{margin:38px 0 16px;padding-bottom:6px;font-size:1.15rem;border-bottom:2px solid var(--ink)}
-.cv-head:first-child{margin-top:0}
-.entry{padding-bottom:24px}
-.entry-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.entry h4{font-size:1.15rem}
-.when{color:var(--brand);font-weight:700;white-space:nowrap}
-.org{color:var(--muted);font-size:.92rem}
-.entry ul{margin:8px 0 10px 20px;font-family:'Source Serif 4',Georgia,serif;font-size:1.05rem}
-.tags{display:flex;flex-wrap:wrap;gap:6px}
-.tags span{padding:2px 12px;font-size:.8rem;font-weight:700;color:var(--brand);background:var(--soft);border-radius:999px}
-
-/* Sertifikat: daftar + perbesar (:target) */
-.cert{position:relative;display:grid;grid-template-columns:112px 1fr;gap:18px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
-.cert img{display:block;width:112px;aspect-ratio:4/3;object-fit:cover;border:1px solid var(--line);border-radius:8px;transition:transform .2s}
-.cert:hover img{transform:scale(1.05)}
-.cert figcaption b{display:block;font-size:1.05rem}
-.cert figcaption span{display:block;color:var(--muted);font-size:.9rem}
-.cert .see{display:inline-block;margin-top:4px;color:var(--brand);font-weight:700;font-size:.9rem}
-.cert .bg,.cert .x{display:none}
-.cert:target{position:fixed;inset:0;z-index:100;display:grid;grid-template-columns:1fr;place-content:center;justify-items:center;gap:14px;padding:20px;
-  background:rgba(13,20,36,.88);border:0}
-.cert:target .bg{display:block;position:absolute;inset:0}
-.cert:target .cert-open{position:relative;z-index:1;pointer-events:none}
-.cert:target img{width:auto;max-width:min(1000px,92vw);max-height:76vh;aspect-ratio:auto;object-fit:contain;border:0;transform:none}
-.cert:target figcaption{position:relative;z-index:1;text-align:center;color:#fff}
-.cert:target figcaption span{color:#cbd5e8}
-.cert:target .see{display:none}
-.cert:target .x{display:grid;position:fixed;top:18px;right:18px;z-index:2}
-
-/* ===== 11. Responsif ===== */
-@media (max-width:1080px){
-  .burger{display:grid}
-  .menu{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;padding:12px 5vw;background:var(--paper);border-bottom:1px solid var(--line)}
-  #burger:checked ~ .site .menu{display:flex}                      /* menu hamburger */
-}
-@media (max-width:860px){
-  .intro,.two{grid-template-columns:1fr}
-  .author{order:-1}
-}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-</style>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <!-- Saklar tersembunyi yang dibaca CSS -->
@@ -240,11 +43,11 @@ footer{text-align:center;padding:32px 5vw;border-top:1px solid var(--line);color
             <p class="lead">Ini blog pribadi sekaligus CV digital saya. Saya seorang programmer yang fokus pada pengembangan dan uji coba aplikasi, dan menulis tentang belajar web serta kehidupan kuliah TI.</p>
             <div class="btn-row">
               <a class="btn" href="#tulisan">Baca tulisan terbaru</a>
-              <a class="btn ghost" href="assets/cv.pdf" download>Unduh CV</a>
+              <a class="btn ghost" href="cv.pdf" download>Unduh CV</a>
             </div>
           </div>
           <aside class="author card">
-            <img class="photo" src="assets/foto1.jpg" alt="Foto profil Yudi Saputra">
+            <img class="photo" src="foto1.jpg" alt="Foto profil Yudi Saputra">
             <h3>Yudi Saputra</h3>
             <p>Mahasiswa Teknologi Informasi, Universitas Teuku Umar</p>
             <p class="small">Meulaboh, Aceh Barat</p>
@@ -393,7 +196,7 @@ footer{text-align:center;padding:32px 5vw;border-top:1px solid var(--line);color
           <h3 class="cv-head">Sertifikat</h3>
           <div class="certlist">
           <figure class="cert" id="c1">
-            <a href="#c1" class="cert-open" aria-label="Perbesar sertifikat"><img src="assets/sertifikat/sertifikat-1.jpg" alt="Sertifikat Peserta Nusantara Resilience 2026 atas nama Yudi Saputra" loading="lazy"></a>
+            <a href="#c1" class="cert-open" aria-label="Perbesar sertifikat"><img src="sertifikat-1.jpg" alt="Sertifikat Peserta Nusantara Resilience 2026 atas nama Yudi Saputra" loading="lazy"></a>
             <figcaption><b>Peserta Nusantara Resilience 2026</b><span>Fakultas Teknik, Universitas Teuku Umar, 1-3 September 2026</span><a href="#c1" class="see">Lihat sertifikat</a></figcaption>
             <a href="#portfolio" class="bg" aria-label="Tutup"></a>
             <a href="#portfolio" class="x" aria-label="Tutup">✕</a>
